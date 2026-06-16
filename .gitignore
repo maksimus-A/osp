@@ -1,0 +1,7 @@
+/limine-binary
+/edk2-ovmf-bins
+*.iso
+*.hdd
+
+# build stuff?
+/kernel/linker-scripts
