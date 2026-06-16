@@ -1,0 +1,5 @@
+#define WHITE 0xFFFFFF
+#define BLACK 0x000000
+#define BLUE 0x0000FF
+#define RED 0xFF0000
+#define GREEN 0x00FF00
