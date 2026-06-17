@@ -7,8 +7,13 @@
 #define LENGTH(x) (sizeof(x) / sizeof((x)[0]))
 
 // Fonts
-#include "../fonts/font.h"
-#include "../colors/colors.h"
+#include "fonts/font.h"
+#include "colors/colors.h"
+
+// Draw functions
+#include "draw/draw.h"
+// Console
+#include "console/console.h"
 
 // Set the base revision to 6, this is recommended as this is the latest
 // base revision described by the Limine boot protocol specification.
@@ -50,38 +55,6 @@ static void hcf(void) {
     }
 }
 
-
-void draw_char(char c, Font* font, int x, int y, uint32_t color, struct limine_framebuffer *framebuffer) {
-    volatile uint32_t *fb_ptr = framebuffer->address;
-    int pitch_in_pixels = framebuffer->pitch / 4;
-
-    unsigned char* glyph = font->glyphs[(unsigned char)c];
-
-    for (int row = 0; row < 16; row++) { // 16 pixels high
-        for (int col = 0; col < 8; col++) { // 8 bits in each row?
-
-            if ((glyph[row] >> (7 - col)) & 1) {
-                int pixel_x = x + col;
-                int pixel_y = y + row;
-
-                fb_ptr[(pixel_y * pitch_in_pixels) + pixel_x] = color;
-            }
-        }
-    }
-}
-
-// Draws a string starting from (x, y), with characters always 8 pixels apart.
-void draw_string(char* string, Font* font, int x, int y, uint32_t color, struct limine_framebuffer *framebuffer) {
-    int offset = x;
-
-    while (*string != '\0') {
-        draw_char(*string, font, offset, y, color, framebuffer);
-        offset += font->width;
-        string++;
-    }
-}
-
-
 // The following will be our kernel's entry point.
 // If renaming kmain() to something else, make sure to change the
 // linker script accordingly.
@@ -90,6 +63,8 @@ void kmain(void) {
     // Customizations/selections
     // FONT
     Font font = default_font;
+
+
 
 
     // Ensure the bootloader actually understands our base revision (see spec).
@@ -104,20 +79,38 @@ void kmain(void) {
     }
 
     // Fetch the first framebuffer.
-    struct limine_framebuffer *framebuffer = framebuffer_request.response->framebuffers[0];
+    struct limine_framebuffer *fb= framebuffer_request.response->framebuffers[0];
 
     // Print a nice pattern to screen as an example.
     // Note: we assume the framebuffer model is RGB with 32-bit pixels.
-    volatile uint32_t *fb_ptr = framebuffer->address;
+    volatile uint32_t *fb_ptr = fb->address;
 
+    uint32_t margin_x = default_font.width * 1;
+    uint32_t margin_y = default_font.height * 1;
+    uint32_t line_spacing = 1;
+
+    Console console = {
+        .cols = (fb->width - (margin_x * 2)) / default_font.width,
+        .rows = (fb->height - (margin_y * 2)) / default_font.height + line_spacing,
+        .cursor_col = 0,
+        .cursor_row = 0,
+        .font = default_font,
+        .margin_x = margin_x,
+        .margin_y = margin_y,
+        .line_spacing = line_spacing,
+        .framebuffer = fb
+    };
 
     // Clear screen to black
-    for (size_t i = 0; i < (framebuffer->pitch / 4) * framebuffer->height; i++) {
+    for (size_t i = 0; i < (fb->pitch / 4) * fb->height; i++) {
         fb_ptr[i] = 0x000000;
     }
 
-    // Draw test string
-    draw_string("Hello, Kernel!", &font, 20, 10, WHITE, framebuffer);
+    console_write(&console, "Hello, Kernel!\n", WHITE);
+    console_write(&console, "YAHAH YAH YAH YAH!!\n", GREEN);
+    console_write(&console, "HACKER DETECTED!!\n", RED);
+    console_write(&console, "Hacking console...\n", WHITE);
+    console_write(&console, "Kernel panic, shutting down.", WHITE);
 
     // We're done, just hang...
     hcf();

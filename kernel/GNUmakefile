@@ -42,10 +42,10 @@ ifeq ($(TOOLCHAIN),llvm)
 endif
 
 # User controllable C flags.
-CFLAGS := -g -O2 -pipe
+CFLAGS := -g -O2 -pipe -I$(CURDIR)/include
 
 # User controllable C preprocessor flags. We set none by default.
-CPPFLAGS :=
+CPPFLAGS := 
 
 ifeq ($(ARCH),x86_64)
     # User controllable nasm flags.
