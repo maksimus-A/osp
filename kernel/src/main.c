@@ -64,9 +64,6 @@ void kmain(void) {
     // FONT
     Font font = default_font;
 
-
-
-
     // Ensure the bootloader actually understands our base revision (see spec).
     if (LIMINE_BASE_REVISION_SUPPORTED(limine_base_revision) == false) {
         hcf();
@@ -107,10 +104,10 @@ void kmain(void) {
     }
 
     console_write(&console, "Hello, Kernel!\n", WHITE);
-    console_write(&console, "YAHAH YAH YAH YAH!!\n", GREEN);
-    console_write(&console, "HACKER DETECTED!!\n", RED);
-    console_write(&console, "Hacking console...\n", WHITE);
-    console_write(&console, "Kernel panic, shutting down.", WHITE);
+    console_puti(&console, 42069, WHITE);
+    console_write(&console, "\n", WHITE);
+    console_putx(&console, 42069, WHITE);
+    console_write(&console, "\nLOLOLO", WHITE);
 
     // We're done, just hang...
     hcf();

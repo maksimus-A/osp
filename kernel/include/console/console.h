@@ -29,3 +29,5 @@ typedef struct Console {
 
 void console_write(Console* console, const char* string, uint32_t color);
 void console_putc(Console* console, const char c, uint32_t color);
+void console_puti(Console* console, uint64_t val, uint32_t color);
+void console_putx(Console* console, uint64_t val, uint32_t color);
