@@ -104,10 +104,17 @@ void kmain(void) {
     }
 
     console_write(&console, "Hello, Kernel!\n", WHITE);
-    console_puti(&console, 42069, WHITE);
-    console_write(&console, "\n", WHITE);
-    console_putx(&console, 42069, WHITE);
-    console_write(&console, "\nLOLOLO", WHITE);
+
+    console_write(&console, "Initialized framebuffer.\n", WHITE);
+    console_write(&console, "Frame size: ", WHITE);
+    console_puti(&console, (uint64_t)fb->width, WHITE);
+    console_write(&console, "x", WHITE);
+    console_puti(&console, (uint64_t)fb->height, WHITE);
+
+    console_write(&console, "\nGrid size: ", WHITE);
+    console_puti(&console, (uint64_t)console.cols, WHITE);
+    console_write(&console, "x", WHITE);
+    console_puti(&console, (uint64_t)console.rows, WHITE);
 
     // We're done, just hang...
     hcf();
